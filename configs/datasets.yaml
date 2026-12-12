@@ -1,0 +1,58 @@
+# Declarative benchmark and out-of-sample calibration splits.
+# Calibration sets are strictly deduplicated against evaluation test sets.
+
+random_seed: 17
+
+calibration:
+  math_train_cal:
+    source: "EleutherAI/hendrycks_math"
+    split: "train"
+    subjects:
+      - "algebra"
+      - "counting_and_probability"
+      - "geometry"
+      - "intermediate_algebra"
+      - "number_theory"
+      - "prealgebra"
+      - "precalculus"
+    sample_size: 500
+    stratify_by: "difficulty"
+    levels: [1, 2, 3, 4, 5]
+    per_level_count: 100
+    deduplicate_against: ["math500"]
+    seed: 17
+
+  gsm8k_train_cal:
+    source: "openai/gsm8k"
+    config: "main"
+    split: "train"
+    sample_size: 600
+    deduplicate_against: ["gsm8k_test"]
+    seed: 17
+
+evaluation:
+  math500:
+    source: "HuggingFaceH4/MATH-500"
+    config: null
+    split: "test"
+    expected_size: 500
+    expected_level_counts:
+      1: 43
+      2: 90
+      3: 105
+      4: 128
+      5: 134
+
+  gsm8k_test:
+    source: "openai/gsm8k"
+    config: "main"
+    split: "test"
+    expected_size: 1319
+
+  gsm_symbolic:
+    source: "apple/GSM-Symbolic"
+    config: "main"
+    split: "test"
+    per_template: 3
+    expected_templates: 100
+    expected_size: 300

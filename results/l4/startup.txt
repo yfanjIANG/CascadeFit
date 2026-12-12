@@ -1,0 +1,55 @@
+0-default18.log
+Available KV cache memory: 0.42 GiB
+Graph capturing finished in 1 secs, took 0.09 GiB
+ValueError: To serve at least one request with the model's max seq len (4096), (0.11 GiB KV cache is needed, which is larger than the available KV cache memory (0.11 GiB). Based on the available memory, the estimated maximum model length is 4032. The KV cache gets what is left after t
+
+0-default90.log
+Available KV cache memory: 16.27 GiB
+Graph capturing finished in 2 secs, took 0.09 GiB
+GPU KV cache size: 598,016 tokens, Maximum concurrency for 4,096 tokens per request: 146.00x
+
+0-eager18.log
+Available KV cache memory: 0.4 GiB
+GPU KV cache size: 12,288 tokens, Maximum concurrency for 4,096 tokens per request: 3.00x
+
+0-eager90.log
+Available KV cache memory: 16.27 GiB
+GPU KV cache size: 606,208 tokens, Maximum concurrency for 4,096 tokens per request: 148.00x
+
+0-graphs18.log
+Available KV cache memory: 0.4 GiB
+Graph capturing finished in 1 secs, took 0.07 GiB
+GPU KV cache size: 6,144 tokens, Maximum concurrency for 4,096 tokens per request: 1.50x
+
+0-native18.log
+Available KV cache memory: 0.26 GiB
+Graph capturing finished in 6 secs, took 0.44 GiB
+ValueError: No available memory for the cache blocks. The KV cache gets what is left after the model, its activations, CUDA graphs and warmup within `gpu_memory_utilization`=0.18; increase it (with the extensible KV cache it defaults to 1.0) or decrease `max_model_len` or `max_num_seq
+
+1-default18.log
+Available KV cache memory: 0.42 GiB
+Graph capturing finished in 1 secs, took 0.09 GiB
+ValueError: To serve at least one request with the model's max seq len (4096), (0.11 GiB KV cache is needed, which is larger than the available KV cache memory (0.11 GiB). Based on the available memory, the estimated maximum model length is 4032. The KV cache gets what is left after t
+
+1-default90.log
+Available KV cache memory: 16.29 GiB
+Graph capturing finished in 1 secs, took 0.09 GiB
+GPU KV cache size: 598,016 tokens, Maximum concurrency for 4,096 tokens per request: 146.00x
+
+1-eager18.log
+Available KV cache memory: 0.4 GiB
+GPU KV cache size: 12,288 tokens, Maximum concurrency for 4,096 tokens per request: 3.00x
+
+1-eager90.log
+Available KV cache memory: 16.27 GiB
+GPU KV cache size: 606,208 tokens, Maximum concurrency for 4,096 tokens per request: 148.00x
+
+1-graphs18.log
+Available KV cache memory: 0.42 GiB
+Graph capturing finished in 1 secs, took 0.07 GiB
+GPU KV cache size: 6,144 tokens, Maximum concurrency for 4,096 tokens per request: 1.50x
+
+1-native18.log
+Available KV cache memory: 0.28 GiB
+Graph capturing finished in 6 secs, took 0.44 GiB
+ValueError: No available memory for the cache blocks. The KV cache gets what is left after the model, its activations, CUDA graphs and warmup within `gpu_memory_utilization`=0.18; increase it (with the extensible KV cache it defaults to 1.0) or decrease `max_model_len` or `max_num_seq

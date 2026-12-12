@@ -1,0 +1,63 @@
+# Dense Qwen2.5-Instruct model specifications and L4 hardware parameters.
+# Architecture fields follow each model's pinned Hugging Face config.json.
+
+hardware:
+  nvidia_l4:
+    dense_bf16_flops_per_second: 121000000000000    # 121 TFLOPS BF16 dense
+    memory_bandwidth_bytes_per_second: 300000000000 # 300 GB/s GDDR6
+    accounting_usd_per_gpu_hour: 0.75
+
+models:
+  "0.5B":
+    model_id: "Qwen/Qwen2.5-0.5B-Instruct"
+    revision: "eaa56b503cc0a8a4d15de1dd8bd2a7e95a716be2"
+    source: "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/main/config.json"
+    model_type: "qwen2"
+    torch_dtype: "bfloat16"
+    use_sliding_window: false
+    tie_word_embeddings: true
+    total_params: 490000000
+    non_embedding_params: 357898112
+    num_layers: 24
+    hidden_size: 896
+    num_heads: 14
+    num_kv_heads: 2
+    head_dim: 64
+    intermediate_size: 4864
+    vocab_size: 151936
+
+  "1.5B":
+    model_id: "Qwen/Qwen2.5-1.5B-Instruct"
+    revision: "775b11afaf83e0dc75bd5abaf90133e47b3ec082"
+    source: "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/main/config.json"
+    model_type: "qwen2"
+    torch_dtype: "bfloat16"
+    use_sliding_window: false
+    tie_word_embeddings: true
+    total_params: 1540000000
+    non_embedding_params: 1310340608
+    num_layers: 28
+    hidden_size: 1536
+    num_heads: 12
+    num_kv_heads: 2
+    head_dim: 128
+    intermediate_size: 8960
+    vocab_size: 151936
+
+  "7B":
+    model_id: "Qwen/Qwen2.5-7B-Instruct"
+    revision: "a306ca65c69cb09b9ce8ae8396fd529d509d872e"
+    source: "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/main/config.json"
+    model_type: "qwen2"
+    torch_dtype: "bfloat16"
+    use_sliding_window: false
+    tie_word_embeddings: false
+    total_params: 7610000000
+    non_embedding_params: 6525621760
+    num_layers: 28
+    hidden_size: 3584
+    num_heads: 28
+    num_kv_heads: 4
+    head_dim: 128
+    intermediate_size: 18944
+    vocab_size: 152064

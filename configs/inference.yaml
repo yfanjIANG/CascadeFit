@@ -1,0 +1,208 @@
+# Declarative inference presets for lossless logprob generation and sampling baselines.
+# Zero hardcoded paths; CLI flags may override runtime directories or limits.
+
+defaults:
+  max_new_tokens: 2048
+  max_model_len: 4096
+  gpu_memory_utilization: 0.90
+  seed: 42
+  enable_prefix_caching: true
+  logprobs_k: 10
+  serving_concurrency: 16
+  window_size: 32
+
+runs:
+  # ---------------------------------------------------------------------------
+  # Group 1: Single-pass greedy lossless pools (15 runs: 3 models x 5 splits)
+  # ---------------------------------------------------------------------------
+  greedy_0.5b_math_train_cal:
+    group: greedy
+    model: "0.5B"
+    dataset: math_train_cal
+    split: calibration
+    temperature: 0.0
+    top_p: 1.0
+    k: 1
+
+  greedy_0.5b_gsm8k_train_cal:
+    group: greedy
+    model: "0.5B"
+    dataset: gsm8k_train_cal
+    split: calibration
+    temperature: 0.0
+    top_p: 1.0
+    k: 1
+
+  greedy_0.5b_math500:
+    group: greedy
+    model: "0.5B"
+    dataset: math500
+    split: test
+    temperature: 0.0
+    top_p: 1.0
+    k: 1
+
+  greedy_0.5b_gsm8k_test:
+    group: greedy
+    model: "0.5B"
+    dataset: gsm8k_test
+    split: test
+    temperature: 0.0
+    top_p: 1.0
+    k: 1
+
+  greedy_0.5b_gsm_symbolic:
+    group: greedy
+    model: "0.5B"
+    dataset: gsm_symbolic
+    split: test
+    temperature: 0.0
+    top_p: 1.0
+    k: 1
+
+  greedy_1.5b_math_train_cal:
+    group: greedy
+    model: "1.5B"
+    dataset: math_train_cal
+    split: calibration
+    temperature: 0.0
+    top_p: 1.0
+    k: 1
+
+  greedy_1.5b_gsm8k_train_cal:
+    group: greedy
+    model: "1.5B"
+    dataset: gsm8k_train_cal
+    split: calibration
+    temperature: 0.0
+    top_p: 1.0
+    k: 1
+
+  greedy_1.5b_math500:
+    group: greedy
+    model: "1.5B"
+    dataset: math500
+    split: test
+    temperature: 0.0
+    top_p: 1.0
+    k: 1
+
+  greedy_1.5b_gsm8k_test:
+    group: greedy
+    model: "1.5B"
+    dataset: gsm8k_test
+    split: test
+    temperature: 0.0
+    top_p: 1.0
+    k: 1
+
+  greedy_1.5b_gsm_symbolic:
+    group: greedy
+    model: "1.5B"
+    dataset: gsm_symbolic
+    split: test
+    temperature: 0.0
+    top_p: 1.0
+    k: 1
+
+  greedy_7b_math_train_cal:
+    group: greedy
+    model: "7B"
+    dataset: math_train_cal
+    split: calibration
+    temperature: 0.0
+    top_p: 1.0
+    k: 1
+
+  greedy_7b_gsm8k_train_cal:
+    group: greedy
+    model: "7B"
+    dataset: gsm8k_train_cal
+    split: calibration
+    temperature: 0.0
+    top_p: 1.0
+    k: 1
+
+  greedy_7b_math500:
+    group: greedy
+    model: "7B"
+    dataset: math500
+    split: test
+    temperature: 0.0
+    top_p: 1.0
+    k: 1
+
+  greedy_7b_gsm8k_test:
+    group: greedy
+    model: "7B"
+    dataset: gsm8k_test
+    split: test
+    temperature: 0.0
+    top_p: 1.0
+    k: 1
+
+  greedy_7b_gsm_symbolic:
+    group: greedy
+    model: "7B"
+    dataset: gsm_symbolic
+    split: test
+    temperature: 0.0
+    top_p: 1.0
+    k: 1
+
+  # ---------------------------------------------------------------------------
+  # Group 2: Consistency cascade baselines (6 runs: 2 models x 3 eval splits)
+  # ---------------------------------------------------------------------------
+  sample4_0.5b_math500:
+    group: sample4
+    model: "0.5B"
+    dataset: math500
+    split: test
+    temperature: 0.7
+    top_p: 0.95
+    k: 4
+
+  sample4_0.5b_gsm8k_test:
+    group: sample4
+    model: "0.5B"
+    dataset: gsm8k_test
+    split: test
+    temperature: 0.7
+    top_p: 0.95
+    k: 4
+
+  sample4_0.5b_gsm_symbolic:
+    group: sample4
+    model: "0.5B"
+    dataset: gsm_symbolic
+    split: test
+    temperature: 0.7
+    top_p: 0.95
+    k: 4
+
+  sample4_1.5b_math500:
+    group: sample4
+    model: "1.5B"
+    dataset: math500
+    split: test
+    temperature: 0.7
+    top_p: 0.95
+    k: 4
+
+  sample4_1.5b_gsm8k_test:
+    group: sample4
+    model: "1.5B"
+    dataset: gsm8k_test
+    split: test
+    temperature: 0.7
+    top_p: 0.95
+    k: 4
+
+  sample4_1.5b_gsm_symbolic:
+    group: sample4
+    model: "1.5B"
+    dataset: gsm_symbolic
+    split: test
+    temperature: 0.7
+    top_p: 0.95
+    k: 4

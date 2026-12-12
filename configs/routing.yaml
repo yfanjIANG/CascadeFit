@@ -1,0 +1,67 @@
+# Declarative offline routing, zero-leakage calibration, and ablation settings.
+# Zero hardcoded paths; calibration splits are strictly disjoint from evaluation splits.
+
+seed: 42
+bootstrap_samples: 10000
+
+# Normalized to dataset-level mean 7B greedy cost = 1.0x on each axis.
+budgets: [0.35, 0.50, 0.65, 0.75, 0.85]
+
+# Supported cost axes (measured_usd reserved for equal-concurrency GPU serving runs).
+cost_axes:
+  - flops_prefix_cached
+  - kinetics_eflops
+
+# Zero-leakage train -> eval split mapping.
+benchmarks:
+  math500:
+    fit_split: math_train_cal
+    eval_split: math500
+    has_difficulty_levels: true
+    levels: [1, 2, 3, 4, 5]
+
+  gsm8k_test:
+    fit_split: gsm8k_train_cal
+    eval_split: gsm8k_test
+    has_difficulty_levels: false
+
+  gsm_symbolic:
+    fit_split: gsm8k_train_cal
+    eval_split: gsm_symbolic
+    has_difficulty_levels: false
+    zero_shot_ood: true
+
+# Run naming templates under --runs-dir (aligned with configs/inference.yaml).
+run_templates:
+  greedy: "greedy_{model_lower}_{split}"
+  sample4: "sample4_{model_lower}_{split}"
+
+# Calibration & policy hyperparameters.
+calibration:
+  cv_folds: 5
+  ridge_alphas_logspace: [-2.0, 4.0, 25]
+  cost_floor_ratio: 0.05
+  three_tier_grid_quantiles: 25
+  window_size: 32
+
+# Zero-label online dual budget controller defaults (shared across all splits & axes).
+online_controller:
+  schedule: decay  # constant and anchor are experimental controls
+  eta_0: 0.35
+  t_0: 10.0
+  lambda_min: 0.0
+  lambda_max: 10.0
+  n_permutations: 5
+  permutation_seed: 42
+
+methods:
+  - B1_0.5b_sample4
+  - B1_1.5b_sample4
+  - A1_naive_nll
+  - A2_local_uncertainty
+  - A3_rescuability
+  - A4_cost_aware_2tier
+  - A4_online_dual
+  - A5_cost_aware_3tier
+  - Oracle_2tier
+  - Oracle_3tier

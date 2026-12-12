@@ -1,0 +1,92 @@
+# Iso-concurrency NVIDIA L4 serving benchmark specification.
+# Enforces identical serving_concurrency across every model and deployment regime.
+# Runtime note (CUDA 13.0 + vLLM 0.34.0): export VLLM_USE_FLASHINFER_SAMPLER=0 to avoid
+# FlashInfer JIT nvcc/header mismatch (uses native PyTorch GPU sampler losslessly).
+
+hardware:
+  gpu_name: "NVIDIA L4 (24GB)"
+  machine_type: "g2-standard-8"
+  hourly_usd_ondemand: 0.85
+  hourly_usd_spot: 0.30
+  primary_pricing_tier: "ondemand"
+
+protocol:
+  dataset: "math500"
+  seed: 42
+  serving_concurrency: 16
+  max_model_len: 4096
+  max_new_tokens: 2048
+  enable_prefix_caching: true
+  warmup_questions: 8
+  timed_questions: 64
+  repeats: 3
+  stratify_by_difficulty: true
+
+regimes:
+  two_stage_batched:
+    description: "Offline two-stage full-VRAM batching; each model owns 90% of the 24GB L4."
+    entries:
+      - model: "0.5B"
+        decode_mode: "greedy"
+        k: 1
+        temperature: 0.0
+        top_p: 1.0
+        gpu_memory_utilization: 0.90
+      - model: "1.5B"
+        decode_mode: "greedy"
+        k: 1
+        temperature: 0.0
+        top_p: 1.0
+        gpu_memory_utilization: 0.90
+      - model: "7B"
+        decode_mode: "greedy"
+        k: 1
+        temperature: 0.0
+        top_p: 1.0
+        gpu_memory_utilization: 0.90
+      - model: "0.5B"
+        decode_mode: "sample4"
+        k: 4
+        temperature: 0.7
+        top_p: 0.95
+        gpu_memory_utilization: 0.90
+      - model: "1.5B"
+        decode_mode: "sample4"
+        k: 4
+        temperature: 0.7
+        top_p: 0.95
+        gpu_memory_utilization: 0.90
+
+  colocated_vram:
+    description: "One model per process under a restricted VRAM budget. No simultaneous resident models."
+    entries:
+      - model: "0.5B"
+        decode_mode: "greedy"
+        k: 1
+        temperature: 0.0
+        top_p: 1.0
+        gpu_memory_utilization: 0.08
+      - model: "1.5B"
+        decode_mode: "greedy"
+        k: 1
+        temperature: 0.0
+        top_p: 1.0
+        gpu_memory_utilization: 0.18
+      - model: "7B"
+        decode_mode: "greedy"
+        k: 1
+        temperature: 0.0
+        top_p: 1.0
+        gpu_memory_utilization: 0.72
+      - model: "0.5B"
+        decode_mode: "sample4"
+        k: 4
+        temperature: 0.7
+        top_p: 0.95
+        gpu_memory_utilization: 0.08
+      - model: "1.5B"
+        decode_mode: "sample4"
+        k: 4
+        temperature: 0.7
+        top_p: 0.95
+        gpu_memory_utilization: 0.18
