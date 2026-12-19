@@ -1,34 +1,38 @@
 # CascadeFit
 
-**Budget-aware LLM routing on a single GPU** · [Results](results/tables.md) · [L4 benchmarks](results/l4/README.md) · [Quick start](#quick-start) · [MIT](LICENSE)
+**When is it worth asking a larger model to answer the same question?**
 
-**When is a second model worth the extra compute?** This project studies that decision on GSM8K, MATH-500 and GSM-Symbolic, then measures the cost of running both stages on a single NVIDIA L4.
+[Research note (PDF)](study/CascadeFit.pdf) · [Full results](results/tables.md) · [L4 measurements](results/l4/README.md) · [Reproduce](#quick-start)
 
-A Qwen2.5-1.5B model answers each question once. A router estimates how likely a 7B model is to correct the answer and how much that second pass would cost. A feedback controller adjusts the escalation threshold using observed spending. Training uses labeled calibration examples. The online update needs only costs.
+On GSM8K, the router sent 337 of 1,319 questions from Qwen2.5-1.5B to 7B. The larger model corrected 142 answers and spoiled 10. At the same estimated compute cost, the cascade answered **83.32%** correctly, compared with **80.07%** for a static mix.
 
-## What improved
+How often does that advantage carry over? I repeated the comparison at two budgets on three datasets. Both GSM8K estimates cleared zero. The intervals on MATH-500 and GSM-Symbolic leave room for either a gain or a loss.
 
-| Question | Comparison | Observed result |
-|---|---|---|
-| Does selective escalation help at matched compute? | GSM8K, 1,319 questions, seed 42, 0.501× prefix-cached FLOPs | 83.32% vs 80.07% for a cost-matched static mixture, +3.25 pp with paired 95% bootstrap interval [+1.95, +4.58] |
-| Can we track an average budget? | Same A4 scorer, fixed threshold vs feedback, 21 feasible conditions × 20 orders | Median absolute budget error fell from 0.1280 to 0.0051 calibration-set 7B cost units |
-| Can we replay experiments faster? | Local CPU, GSM8K split loading for three models and four cost axes, three paired runs | 11.03 s to 6.01 s median (−45.5%). Identical digest for IDs, correctness, routing features and costs |
+![Accuracy difference from a static mix at matched FLOPs. Both GSM8K intervals lie above zero. The four remaining intervals cross zero.](study/routing.png)
 
-[Full tables](results/tables.md) · [Review by condition](results/review.csv) · [Timing and methodology](results/review.md)
+The static reference interpolates between fixed policies at the cost the router actually spent. The chart uses prefix-cached FLOP estimates and 10,000 paired bootstrap draws over questions. [Table 1](results/tables.md) also reports three other cost models.
 
-## Single-L4 deployment
+## The routing decision
 
-Restricting CUDA graph capture sizes let the 1.5B stage initialize at an 18% GPU memory budget where default capture failed twice. On 64 fixed-length prompts it retained **98.2% of the 90% baseline throughput** with identical observed token sequences. On a separate two-model run, 16 serial requests finished in **28.8% less total time** with unchanged correctness flags and five changed final sequences. Both runs slightly overspent the target. [See the paired results, controls and limitations](results/l4/README.md).
+1. Run the small model. From its output features, [estimate](src/cascade/routing/policy.py) the probability that a second pass will correct a wrong answer and the extra compute it will take.
+2. Ask 7B only when the predicted chance of correction per unit of cost exceeds the current threshold.
+3. [Adjust the threshold](src/cascade/routing/controller.py) after each request. Spending above target makes the next escalation harder. The update only needs the observed cost.
 
-![L4 benchmark](results/l4/comparison.png)
+## What feedback costs in accuracy
 
-## Where it breaks
+A fixed threshold scored higher in all 21 feasible conditions. It also spent more. Across 20 input orders per condition, feedback cut median absolute budget error from 0.1280 to 0.0051. The median accuracy change was **−3.01 percentage points**.
 
-The static reference is the upper concave frontier of fixed policies interpolated at realized cost. The GSM8K gain above compares against that reference. The fixed A4 threshold routinely spent more than requested and achieved higher accuracy than adaptive A4. A simpler uncertainty scorer with the same feedback rule performed similarly. The MATH-500 and GSM-Symbolic results do not establish consistent transfer.
+![Fixed and adaptive thresholds paired across 21 conditions. Feedback tracks budget more closely while sacrificing some accuracy.](study/control.png)
 
-![Accuracy versus cost-matched static policies and L4 throughput under VRAM caps](results/figures/fig4_hardware_translation.png)
+The 420 replays reorder the same saved generations. They measure sensitivity to request order. With feedback, a simple uncertainty score matched or beat the cost-aware score in 16 of 21 condition means. [Controller analysis](results/review.md) · [Condition averages](results/review.csv)
 
-The original measurements in this figure ran **one model at a time**. The 1.5B model fell from 438.1 to 227.5 output tokens/s when both the memory allowance and execution mode changed. The capped run used eager execution. This comparison cannot isolate the causes or quantify interference between active models. The USD axes use output lengths and measured steady-state throughput. They exclude cold starts and queuing. The separate two-worker pilot above measures latency directly.
+## What actually ran on one L4
+
+At a vLLM memory setting of 0.18, the default CUDA graph configuration failed to start the 1.5B model twice. Capping the batch at 16 sequences was insufficient. Restricting capture sizes to 1, 2, 4, 8 and 16 let it start and retain **98.2%** of the 0.90 reference throughput. The output token sequences matched on all 64 fixed-length prompts.
+
+![Throughput on an NVIDIA L4. Restricted graphs at 18% reached 1,091 tokens per second, close to 1,111 at 90%.](study/l4.png)
+
+The trade-off was KV capacity, down from 598,016 to 6,144 tokens. These fractions are configured budgets. Longer prompts or more simultaneous requests could exhaust the smaller cache. In a separate two-worker pilot, 16 serial requests took 166.46 s with restricted graphs versus 233.88 s in eager mode. Five final sequences changed, with no changes in grading outcomes. [Protocol and raw timings](results/l4/README.md)
 
 ## Quick start
 
@@ -44,6 +48,8 @@ pytest -q
 ```
 
 ## Check the reported numbers
+
+Run `python study/build.py` with Matplotlib 3.8+ to rebuild the three charts and the PDF from the published tables and CSVs. The script also prints the two median budget errors and the paired accuracy change.
 
 With only the Python standard library, recompute the median budget error and serial pilot timing from the included CSV files. This checks the reported aggregates without running inference.
 
