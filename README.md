@@ -2,15 +2,15 @@
 
 **When is it worth asking a larger model to answer the same question?**
 
-[Research note (PDF)](study/CascadeFit.pdf) · [Full results](results/tables.md) · [L4 measurements](results/l4/README.md) · [Reproduce](#quick-start)
+[**Compare all 48 settings**](https://yfanjiang.github.io/CascadeFit/) · [Research note (PDF)](study/CascadeFit.pdf) · [Full results](results/tables.md) · [L4 measurements](results/l4/README.md) · [Reproduce](#quick-start)
 
 On GSM8K, the router sent 337 of 1,319 questions from Qwen2.5-1.5B to 7B. The larger model corrected 142 answers and spoiled 10. At the same estimated compute cost, the cascade answered **83.32%** correctly, compared with **80.07%** for a static mix.
 
-How often does that advantage carry over? I repeated the comparison at two budgets on three datasets. Both GSM8K estimates cleared zero. The intervals on MATH-500 and GSM-Symbolic leave room for either a gain or a loss.
+The result changes if you price the same models by throughput. At a half-budget target, the fraction sent to 7B falls from 25.5% to 15.6%. The estimated advantage becomes **−1.70 points** (95% interval −3.63 to +0.24). Both the policy and its cost-matched comparator change. The timing model uses isolated throughput and excludes queuing.
 
-![Accuracy difference from a static mix at matched FLOPs. Both GSM8K intervals lie above zero. The four remaining intervals cross zero.](study/routing.png)
+[![The estimated gain falls from 3.25 points under cached FLOPs to −1.70 under two-stage throughput pricing.](study/overview.png)](https://yfanjiang.github.io/CascadeFit/)
 
-The static reference interpolates between fixed policies at the cost the router actually spent. The chart uses prefix-cached FLOP estimates and 10,000 paired bootstrap draws over questions. [Table 1](results/tables.md) also reports three other cost models.
+Across datasets, the FLOP-based advantage holds at both targets on GSM8K. Both intervals include zero on MATH-500 and GSM-Symbolic. [Cross-dataset figure](study/routing.png) · [All cost models and baselines](results/tables.md)
 
 ## The routing decision
 
@@ -49,7 +49,7 @@ pytest -q
 
 ## Check the reported numbers
 
-Run `python study/build.py` with Matplotlib 3.8+ to rebuild the three charts and the PDF from the published tables and CSVs. The script also prints the two median budget errors and the paired accuracy change.
+Run `python study/build.py` with Matplotlib 3.8+ to rebuild the three charts and the PDF from the published tables and CSVs. Verify the [interactive comparison](https://yfanjiang.github.io/CascadeFit/) with `python study/explorer.py --check`. Rebuild its data with `python study/explorer.py` and the overview figure with `python study/overview.py`. The build script also prints the two median budget errors and the paired accuracy change.
 
 With only the Python standard library, recompute the median budget error and serial pilot timing from the included CSV files. This checks the reported aggregates without running inference.
 

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: Please cite this software if you use the experiments or analysis.
+title: 'CascadeFit: Budget-aware routing for cascaded language model inference'
+type: software
+authors:
+- given-names: Yifan
+  family-names: Jiang
+repository-code: https://github.com/yfanjIANG/CascadeFit
+url: https://yfanjiang.github.io/CascadeFit/
