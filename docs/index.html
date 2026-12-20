@@ -33,16 +33,86 @@ function controls(id,handler){
 .ticks span{width:0;display:flex;justify-content:center}
 #plot{margin:16px 0 5px}
 @media(max-width:700px){.row{font-size:12px;grid-template-columns:31% 47% 22%}.ticks{margin-left:31%;margin-right:22%;font-size:10px}.row em{font-size:10px}.row span:last-child em{display:none}}
+
+body{max-width:1192px;padding-inline:clamp(16px,5vw,64px);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{display:grid;grid-template-columns:1.25fr 1fr;gap:12px 5%;align-items:end;padding:44px 0 32px}
+.eyebrow{grid-column:1/-1}
+h1{margin:0;font-size:clamp(38px,4.3vw,58px);line-height:1.08}
+header p{margin:0;font-size:17px;line-height:1.55}
+.panel{border-radius:10px;border-top:1px solid var(--rule);box-shadow:0 5px 24px #19324408;padding:clamp(16px,2.5vw,32px)}
+.panel small{display:block;letter-spacing:.08em}
+.controls{display:inline-flex;gap:3px;padding:3px;border-radius:8px;background:#edf1f4}
+.controls button{background:transparent;border:none;color:#354d60;min-height:36px}
+.controls button[aria-pressed=true]{background:var(--key);color:white;box-shadow:0 1px 4px #0002}
+.controls button:hover:not([aria-pressed=true]){background:#fff}
+select{min-height:42px;max-width:100%;border-radius:7px}
+.detail{border-radius:0 6px 6px 0}
+summary{padding:6px 0}
+details{padding-bottom:0}
+section,footer{margin-top:36px}
+button,select,summary{touch-action:manipulation}
+code,td:first-child{overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:900px){
+ header{display:block;padding:28px 0 20px}h1{margin:10px 0 12px;text-wrap:balance}
+ header p{font-size:16px}nav .line{gap:12px}
+}
+@media(max-width:720px){
+ nav{padding:14px 0}nav .line{width:100%;justify-content:flex-start;gap:18px}
+ nav .line span{display:none}nav a{padding:4px 0}
+ .controls{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ .controls button{min-height:40px;padding:6px 4px;font-size:14px}
+ .bar select{width:100%;font-size:16px}
+ .panel{padding:14px}h1{font-size:clamp(32px,8.7vw,44px)}
+ footer{align-items:flex-start;flex-direction:column}
+ .legend{gap:6px 14px;font-size:13px}
+ th{padding:8px 3px;letter-spacing:0}td{padding:8px 3px;font-size:13px}td:first-child{white-space:normal}
+ #train{grid-template-columns:1fr 1fr}
+}
+
+#selectors{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:14px}
+#selectors label,.control-label{display:block;font-weight:600;font-size:13px;color:var(--muted);margin-bottom:6px}
+#selectors select,#selectors .controls{width:100%}
+#selectors button{flex:1;padding-inline:4px}
+#plot{margin:8px 0 10px}
+.row{grid-template-columns:22% 54% 24%;min-height:68px}
+.row em{font-size:13px;margin-top:3px}
+.row .track{height:34px;border-radius:4px}
+.track i{top:16px;height:3px;border:none;background:currentColor}
+.track i:before,.track i:after{content:"";position:absolute;top:-4px;height:11px;width:2px;background:currentColor}
+.track i:after{right:0}
+.track u{top:12px;width:10px;height:10px;box-shadow:0 0 0 1px white}
+.ticks{margin:0 24% 0 22%}
+.row .value{font-weight:650}.value em{font-weight:400}
+.invalid{color:var(--muted);font-size:14px}
+@media(max-width:850px){
+ #selectors{grid-template-columns:1fr 1fr;gap:10px}
+ #selectors>div:first-child{grid-column:1/-1}
+ .row{display:grid;grid-template-columns:1fr auto;font-size:14px;gap:9px 4px;padding:13px 0}
+ .row .track,.row .invalid{grid-column:1/-1;grid-row:2}
+ .row .invalid{background:#f3f5f6;padding:7px 10px;border-radius:4px}
+ .row span:last-child em{display:block;font-size:12px}
+ .ticks{margin:0;font-size:11px}
+ .ticks span:first-child{justify-content:flex-start}.ticks span:last-child{justify-content:flex-end}
+ .scroll table,.scroll tbody{display:block}.scroll thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .scroll tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule);gap:6px;padding:14px 0}
+ .scroll td{text-align:left;white-space:normal;border:0;padding:0;font-size:14px}
+ .scroll td:first-child,.scroll td:nth-child(5),.scroll td.invalid{grid-column:1/-1;font-weight:600}
+ .scroll td[data-label]:before{content:attr(data-label);display:block;font-size:12px;color:var(--muted);font-weight:400}
+}
+@media(max-width:540px){#selectors{grid-template-columns:1fr}}
 </style>
 <header><div class="eyebrow">Inference systems &nbsp; / &nbsp; Qwen2.5</div>
-<h1>When does a second model<br>earn its compute?</h1>
+<h1>When does a second model earn its compute?</h1>
 <p>On GSM8K, routing gained 3.25 points against a static mix at matched FLOPs. When I priced each stage using its measured throughput, the estimate fell to −1.70 points. What changed?</p></header>
 <main>
 <div class="panel"><small>01 &nbsp; Accuracy against a static mix at matched cost</small>
-<div class="bar" style="margin:18px 0">
-<select id="dataset" aria-label="Dataset"><option>GSM8K</option><option>MATH-500</option><option>GSM-Symbolic</option></select>
-<div id="budget" role="group" aria-label="Target budget" class="controls"><button value="0.50×">0.50× budget</button><button value="0.75×">0.75× budget</button></div>
-<div id="policy" role="group" aria-label="Threshold policy" class="controls"><button value="online">Feedback</button><button value="fixed">Fixed</button></div></div>
+<div id="selectors" style="margin:18px 0">
+<div><label for="dataset">Dataset</label>
+<select id="dataset"><option>GSM8K</option><option>MATH-500</option><option>GSM-Symbolic</option></select></div>
+<div><span class="control-label">Target budget</span><div id="budget" role="group" aria-label="Target budget" class="controls"><button value="0.50×">0.50×</button><button value="0.75×">0.75×</button></div></div>
+<div><span class="control-label">Threshold policy</span><div id="policy" role="group" aria-label="Threshold policy" class="controls"><button value="online">Feedback</button><button value="fixed">Fixed</button></div></div>
+</div>
 <div class="muted">Difference in percentage points &nbsp; · &nbsp; 95% paired bootstrap intervals &nbsp; · &nbsp; Positive favors routing</div>
 <div id="plot" aria-live="polite"></div><div class="ticks" id="ticks"></div>
 <div class="detail" id="finding"></div>
@@ -78,12 +148,18 @@ function draw(){
  $('plot').innerHTML=rows.map((r,i)=>{
  const c=r.lo>0?'key':r.hi<0?'red':'';
  return '<div class="row"><b>'+names[i]+'<em>Spent '+r.spent+'</em></b>'+(r.feasible?
- '<div class="track '+c+'"><i style="left:'+pos(r.lo)+'%;width:'+(pos(r.hi)-pos(r.lo))+'%"></i><u style="left:'+pos(r.gain)+'%"></u></div><span class="'+c+'">'+signed(r.gain)+' pp<em>['+signed(r.lo)+', '+signed(r.hi)+']</em></span>':
- '<div class="muted">Over budget at 1.5B</div><span>—</span>')+'</div>';
+ '<div class="track '+c+'"><i style="left:'+pos(r.lo)+'%;width:'+(pos(r.hi)-pos(r.lo))+'%"></i><u style="left:'+pos(r.gain)+'%"></u></div><span class="value '+c+'">'+signed(r.gain)+' pp<em class="interval">['+signed(r.lo)+', '+signed(r.hi)+']</em></span>':
+ '<div class="invalid">1.5B alone exceeds the target</div><span>Infeasible</span>')+'</div>';
  }).join('');
  const [fl,,usd]=rows;
  $('finding').textContent='At '+target+' on '+fl.dataset+', the router sends '+fl.rate.toFixed(1)+'% of requests to 7B under FLOP accounting and '+usd.rate.toFixed(1)+'% under two-stage pricing. The corresponding accuracy differences are '+signed(fl.gain)+' and '+signed(usd.gain)+' points.';
- $('rows').innerHTML=rows.map((r,i)=>'<tr><td>'+names[i]+'</td><td>'+r.spent+'</td><td>'+r.accuracy.toFixed(2)+'%</td><td>'+r.static.toFixed(2)+'%</td><td>'+signed(r.lo)+' to '+signed(r.hi)+'</td><td>'+r.rate.toFixed(1)+'%</td></tr>').join('');
+ if(policy==='fixed') $('finding').textContent+=' The fixed threshold exceeds the target in every feasible row.';
+ const labels=['Spent','Router','Static','95% CI (pp)','Sent to 7B'];
+ $('rows').innerHTML=rows.map((r,i)=>{
+   const fields=[r.spent,r.accuracy.toFixed(2)+'%',r.static.toFixed(2)+'%',signed(r.lo)+' to '+signed(r.hi),r.rate.toFixed(1)+'%'];
+   const cells=fields.map((x,j)=>'<td data-label="'+labels[j]+'">'+x+'</td>').join('');
+   return '<tr><td>'+names[i]+(!r.feasible?'<div class="invalid">Infeasible · 1.5B only</div>':'')+'</td>'+cells+'</tr>';
+ }).join('');
 }
 controls('budget',v=>{target=v;draw()});controls('policy',v=>{policy=v;draw()});$('dataset').onchange=draw;draw();
 </script>
